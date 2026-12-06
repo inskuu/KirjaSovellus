@@ -46,10 +46,19 @@ async function fetchBookFromFinna(isbn) {
 
 async function addBook() {
 
+    const reader = document
+        .getElementById("readerInput")
+        .value;
+
     const isbn = document
         .getElementById("isbnInput")
         .value
         .trim();
+
+    if (reader === "") {
+        alert("Valitse lukija.");
+        return;
+    }
 
     if (!isbn) {
         alert("Anna ISBN-numero.");
@@ -61,15 +70,19 @@ async function addBook() {
             localStorage.getItem("books")
         ) || [];
 
-    const alreadyExists =
-        books.some(
-            book => book.isbn === isbn
-        );
+const alreadyExists =
+    books.some(
+        book =>
+            book.isbn === isbn &&
+            book.reader === reader
+    );
 
-    if (alreadyExists) {
-        alert("Kirja on jo tallennettu.");
-        return;
-    }
+if (alreadyExists) {
+    alert(
+        `${reader} on jo merkitty tämän kirjan lukijaksi.`
+    );
+    return;
+}
 
     const bookData =
         await fetchBookFromFinna(isbn);
@@ -79,7 +92,9 @@ async function addBook() {
         return;
     }
 
-    console.log("Tallennetaan:", bookData);
+    bookData.reader = reader;
+    bookData.readDate =
+        new Date().toLocaleDateString("fi-FI");
 
     books.push(bookData);
 
@@ -88,6 +103,7 @@ async function addBook() {
         JSON.stringify(books)
     );
 
+    document.getElementById("readerInput").selectedIndex = 0;
     document.getElementById("isbnInput").value = "";
 
     loadBooks();
@@ -112,32 +128,44 @@ function checkBook() {
             localStorage.getItem("books")
         ) || [];
 
-    const book =
-        books.find(
-            b => b.isbn === isbn
-        );
+const matchingBooks =
+    books.filter(
+        b => b.isbn === isbn
+    );
 
     const result =
         document.getElementById("result");
 
-    if (book) {
+if (matchingBooks.length > 0) {
 
-        result.innerHTML = `
-            ✅ Olet lukenut tämän kirjan<br><br>
-            <strong>${book.title || "Tuntematon nimi"}</strong><br>
-            ${book.author || "Tuntematon tekijä"}<br>
-            Luettu: ${book.readDate || "Ei tiedossa"}
-        `;
+    const firstBook = matchingBooks[0];
 
-        result.style.color = "green";
+    const readers =
+        matchingBooks
+            .map(book => book.reader)
+            .join("<br>");
 
-    } else {
+    result.innerHTML = `
+        ✅ Tämä kirja on jo luettu<br><br>
 
-        result.innerHTML =
-            "❌ Et ole lukenut tätä kirjaa";
+        <strong>${firstBook.title}</strong><br>
 
-        result.style.color = "red";
-    }
+        Kirjailija:
+        ${firstBook.author}<br><br>
+
+        <strong>Lukijat:</strong><br>
+        ${readers}
+    `;
+
+    result.style.color = "green";
+
+} else {
+
+    result.innerHTML =
+        "❌ Tätä kirjaa ei ole vielä merkitty luetuksi.";
+
+    result.style.color = "red";
+}
 }
 
 
@@ -204,18 +232,19 @@ function loadBooks() {
 
         li.classList.add("book-card");
 
-        li.innerHTML = `
-            <strong>${book.title || "Tuntematon nimi"}</strong><br>
-            ${book.author || "Tuntematon tekijä"}<br>
-            ISBN: ${book.isbn}<br>
-            Luettu: ${book.readDate || "Ei tiedossa"}<br><br>
+li.innerHTML = `
+    <strong>${book.title}</strong><br>
+    ${book.author}<br>
+    Lukija: ${book.reader}<br>
+    ISBN: ${book.isbn}<br>
+    Luettu: ${book.readDate}<br><br>
 
-            <button
-                class="delete-btn"
-                onclick="deleteBook('${book.isbn}')">
-                🗑️ Poista kirja
-            </button>
-        `;
+    <button
+        class="delete-btn"
+        onclick="deleteBook('${book.isbn}')">
+        🗑️ Poista kirja
+    </button>
+`;
 
         list.appendChild(li);
     });
