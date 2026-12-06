@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirjaloki</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📚 Kirjaloki</h1>
+
+    <div class="card">
+        <h2>Lisää luettu kirja</h2>
+
+        <input
+            type="text"
+            id="isbnInput"
+            placeholder="Anna ISBN-numero"
+        >
+
+        <button onclick="addBook()">
+            Tallenna kirja
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>Tarkista kirja</h2>
+
+        <input
+            type="text"
+            id="checkInput"
+            placeholder="Anna ISBN-numero"
+        >
+
+        <button onclick="checkBook()">
+            Tarkista
+        </button>
+
+        <p id="result"></p>
+    </div>
+
+    <div class="card">
+        <h2>Luetut kirjat</h2>
+
+        <ul id="bookList"></ul>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
