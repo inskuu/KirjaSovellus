@@ -1,12 +1,3 @@
-const db = window.db;
-const collection = window.collection;
-const addDoc = window.addDoc;
-const getDocs = window.getDocs;
-const deleteDoc = window.deleteDoc;
-const doc = window.doc;
-
-
-
 // Lataa kirjat sivun avautuessa
 let db;
 
@@ -335,10 +326,10 @@ function startAddScanner() {
         () => {}
     );
 }
-function startAddScanner() {
+function startCheckScanner() {
 
     const scanner = new Html5QrcodeScanner(
-        "addreader",
+        "checkreader",
         {
             fps: 10,
             qrbox: 250
@@ -348,13 +339,16 @@ function startAddScanner() {
     scanner.render(
         (decodedText) => {
 
-            document.getElementById("isbnInput").value =
-                decodedText;
+            document.getElementById(
+                "checkInput"
+            ).value = decodedText;
 
             scanner.clear();
 
-            document.getElementById("addreader").innerHTML = "";
+            document.getElementById(
+                "checkreader"
+            ).innerHTML = "";
         },
-        () => {}
+        (error) => {}
     );
 }
