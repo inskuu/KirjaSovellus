@@ -312,10 +312,10 @@ li.innerHTML = `
 // SKANNAA VIIVAKOODI
 // =========================
 
-function startScanner() {
+function startAddScanner() {
 
     const scanner = new Html5QrcodeScanner(
-        "reader",
+        "addreader",
         {
             fps: 10,
             qrbox: 250
@@ -325,18 +325,36 @@ function startScanner() {
     scanner.render(
         (decodedText) => {
 
-            document.getElementById(
-                "isbnInput"
-            ).value = decodedText;
+            document.getElementById("isbnInput").value =
+                decodedText;
 
             scanner.clear();
 
-            document.getElementById(
-                "reader"
-            ).innerHTML = "";
+            document.getElementById("addreader").innerHTML = "";
         },
+        () => {}
+    );
+}
+function startAddScanner() {
 
-        (error) => {
+    const scanner = new Html5QrcodeScanner(
+        "addreader",
+        {
+            fps: 10,
+            qrbox: 250
         }
+    );
+
+    scanner.render(
+        (decodedText) => {
+
+            document.getElementById("isbnInput").value =
+                decodedText;
+
+            scanner.clear();
+
+            document.getElementById("addreader").innerHTML = "";
+        },
+        () => {}
     );
 }
