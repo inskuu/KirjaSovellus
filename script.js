@@ -1,5 +1,25 @@
+const db = window.db;
+const collection = window.collection;
+const addDoc = window.addDoc;
+const getDocs = window.getDocs;
+const deleteDoc = window.deleteDoc;
+const doc = window.doc;
+
+
+
 // Lataa kirjat sivun avautuessa
-document.addEventListener("DOMContentLoaded", () => {
+let db;
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    while (!window.db) {
+        await new Promise(resolve =>
+            setTimeout(resolve, 100)
+        );
+    }
+
+    db = window.db;
+
     loadBooks();
 });
 
@@ -11,9 +31,9 @@ document.addEventListener("DOMContentLoaded", () => {
 async function fetchBookFromFinna(isbn) {
     try {
 
-        const response = await fetch(
-            `https://api.finna.fi/v1/search?lookfor=${isbn}&type=AllFields&limit=1`
-        );
+const response = await fetch(
+    `https://api.finna.fi/v1/search?lookfor=${isbn}&type=AllFields&limit=1`
+);
 
         const data = await response.json();
 
@@ -65,22 +85,32 @@ async function addBook() {
         return;
     }
 
-    let books =
-        JSON.parse(
-            localStorage.getItem("books")
-        ) || [];
-
-const alreadyExists =
-    books.some(
-        book =>
-            book.isbn === isbn &&
-            book.reader === reader
+const snapshot =
+    await getDocs(
+        collection(db, "books")
     );
 
+let alreadyExists = false;
+
+snapshot.forEach((item) => {
+
+    const data = item.data();
+
+    if (
+        data.isbn === isbn &&
+        data.reader === reader
+    ) {
+        alreadyExists = true;
+    }
+
+});
+
 if (alreadyExists) {
+
     alert(
         `${reader} on jo merkitty tämän kirjan lukijaksi.`
     );
+
     return;
 }
 
@@ -96,12 +126,10 @@ if (alreadyExists) {
     bookData.readDate =
         new Date().toLocaleDateString("fi-FI");
 
-    books.push(bookData);
-
-    localStorage.setItem(
-        "books",
-        JSON.stringify(books)
-    );
+  await addDoc(
+    collection(db, "books"),
+    bookData
+);
 
     document.getElementById("readerInput").selectedIndex = 0;
     document.getElementById("isbnInput").value = "";
@@ -116,17 +144,23 @@ if (alreadyExists) {
 // TARKISTA KIRJA
 // =========================
 
-function checkBook() {
+async function checkBook() {
 
     const isbn = document
         .getElementById("checkInput")
         .value
         .trim();
 
-    const books =
-        JSON.parse(
-            localStorage.getItem("books")
-        ) || [];
+const books = [];
+
+const snapshot =
+    await getDocs(
+        collection(db, "books")
+    );
+
+snapshot.forEach((item) => {
+    books.push(item.data());
+});
 
 const matchingBooks =
     books.filter(
@@ -173,27 +207,21 @@ if (matchingBooks.length > 0) {
 // POISTA KIRJA
 // =========================
 
-function deleteBook(isbn) {
+async function deleteBook(id) {
 
     if (!confirm("Haluatko varmasti poistaa kirjan?")) {
         return;
     }
 
-    let books =
-        JSON.parse(
-            localStorage.getItem("books")
-        ) || [];
-
-    books = books.filter(
-        book => book.isbn !== isbn
+    await deleteDoc(
+        doc(
+            db,
+            "books",
+            id
+        )
     );
 
-    localStorage.setItem(
-        "books",
-        JSON.stringify(books)
-    );
-
-    loadBooks();
+    await loadBooks();
 }
 
 
@@ -201,12 +229,23 @@ function deleteBook(isbn) {
 // NÄYTÄ KIRJAT
 // =========================
 
-function loadBooks() {
+async function loadBooks() {
 
-    const books =
-        JSON.parse(
-            localStorage.getItem("books")
-        ) || [];
+const books = [];
+
+const snapshot =
+    await getDocs(
+        collection(db, "books")
+    );
+
+snapshot.forEach((item) => {
+
+    books.push({
+        id: item.id,
+        ...item.data()
+    });
+
+});
 
     const list =
         document.getElementById("bookList");
@@ -233,19 +272,71 @@ function loadBooks() {
         li.classList.add("book-card");
 
 li.innerHTML = `
-    <strong>${book.title}</strong><br>
-    ${book.author}<br>
-    Lukija: ${book.reader}<br>
-    ISBN: ${book.isbn}<br>
-    Luettu: ${book.readDate}<br><br>
+    <div class="book-title">
+        ${book.title}
+    </div>
+
+    <div class="book-author">
+        ${book.author || "Tuntematon"}
+    </div>
+
+    <div>
+        👤 Lukija:
+        ${book.reader || "Ei tiedossa"}
+    </div>
+
+    <div>
+        📚 ISBN:
+        ${book.isbn}
+    </div>
+
+    <div>
+        📅 Luettu:
+        ${book.readDate || "Ei tiedossa"}
+    </div>
+
+    <br>
 
     <button
         class="delete-btn"
-        onclick="deleteBook('${book.isbn}')">
-        🗑️ Poista kirja
+        onclick="deleteBook('${book.id}')">
+        Poista kirja
     </button>
 `;
 
         list.appendChild(li);
     });
+}
+
+// =========================
+// SKANNAA VIIVAKOODI
+// =========================
+
+function startScanner() {
+
+    const scanner = new Html5QrcodeScanner(
+        "reader",
+        {
+            fps: 10,
+            qrbox: 250
+        }
+    );
+
+    scanner.render(
+        (decodedText) => {
+
+            document.getElementById(
+                "isbnInput"
+            ).value = decodedText;
+
+            scanner.clear();
+
+            document.getElementById(
+                "reader"
+            ).innerHTML = "";
+        },
+
+        (error) => {
+        }
+    );
 }

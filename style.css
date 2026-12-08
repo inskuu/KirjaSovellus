@@ -6,7 +6,7 @@
 }
 
 body{
-    background:#f5f5f5;
+    background:#A2C8DE;
     padding:20px;
 }
 
@@ -16,12 +16,13 @@ body{
 }
 
 h1{
+    color: #223445;
     text-align:center;
     margin-bottom:20px;
 }
 
 .card{
-    background:white;
+    background:#FFFFFF;
     padding:20px;
     margin-bottom:20px;
     border-radius:10px;
@@ -40,27 +41,33 @@ input{
     border-radius:6px;
 }
 
-button{
-    width:100%;
-    padding:12px;
-    border:none;
-    border-radius:6px;
-    background:#0078d7;
-    color:white;
-    cursor:pointer;
+button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #39ABA9;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
 }
 
 button:hover{
-    background:#005fa8;
+    background:#2E8F8D;
 }
 
 .delete-btn{
-    background:#d32f2f;
+    background:#2E8F8D;
     margin-top:10px;
 }
 
 .delete-btn:hover{
-    background:#b71c1c;
+    background:#223445;
 }
 
 #result{
@@ -85,3 +92,25 @@ li{
     border-radius:8px;
     background:#fafafa;
 }
+
+.book-title{
+    color: #223445;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.book-author{
+    color:#39ABA9;
+    font-style:italic;
+    margin-bottom:10px;
+}
+
+#readerInput{
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+

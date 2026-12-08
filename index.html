@@ -1,61 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kirjaloki</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=barcode_scanner" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>📚 Kirjahylly</h1>
 
-<div class="container">
-
-    <h1>📚 Kirjaloki</h1>
-
-    <div class="card">
+      <div class="card">
         <h2>Lisää luettu kirja</h2>
-<select id="readerInput">
-    <option value="">Valitse lukija</option>
-    <option>Äiti</option>
-    <option>Elna</option>
-    <option>Milo</option>
-</select>
-        <input
-            type="text"
-            id="isbnInput"
-            placeholder="Anna ISBN-numero"
-        >
+        <select id="readerInput">
+          <option value="">Valitse lukija</option>
+          <option>Äiti</option>
+          <option>Elna</option>
+          <option>Milo</option>
+        </select>
+        <br />
+        <input type="text" id="isbnInput" placeholder="Anna ISBN-numero" />
+        <br />
+        <div id="addreader" style="width: 100%"></div>
 
-        <button onclick="addBook()">
-            Tallenna kirja
-        </button>
-    </div>
+       <button onclick="startScanner()">
+    <span class="material-symbols-outlined">
+        barcode_scanner
+    </span>
+    Skannaa ISBN
+</button>
+        <button onclick="addBook()">Tallenna kirja</button>
+      </div>
 
-    <div class="card">
+      <div class="card">
         <h2>Tarkista kirja</h2>
 
-        <input
-            type="text"
-            id="checkInput"
-            placeholder="Anna ISBN-numero"
-        >
+        <input type="text" id="checkInput" placeholder="Anna ISBN-numero" />
+        <br />
+        <div id="checkreader" style="width: 100%"></div>
 
-        <button onclick="checkBook()">
-            Tarkista
-        </button>
+       <button onclick="startScanner()">
+    <span class="material-symbols-outlined">
+        barcode_scanner
+    </span>
+    Skannaa ISBN
+</button>
+        <button onclick="checkBook()">Tarkista</button>
 
         <p id="result"></p>
-    </div>
+      </div>
 
-    <div class="card">
+      <div class="card">
         <h2>Luetut kirjat</h2>
 
         <ul id="bookList"></ul>
+      </div>
     </div>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
-</div>
+<script type="module" src="firebase.js"></script>
 
-<script src="script.js?v=3"></script>
-
-</body>
+<script src="script.js?v=5"></script>
+  </body>
 </html>
