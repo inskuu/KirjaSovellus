@@ -113,4 +113,17 @@ li{
     border-radius: 6px;
 }
 
+#bookReaderFilter{
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;    
+}
+
+#bookCount{
+    margin-bottom: 15px;
+}
+
 

@@ -52,10 +52,17 @@
       </div>
 
       <div class="card">
-        <h2>Luetut kirjat</h2>
-
-        <ul id="bookList"></ul>
-      </div>
+    <h2>Luetut kirjat</h2>
+<select id="bookReaderFilter"
+        onchange="showBooksByReader()">
+        <option value="">Valitse lukija</option>
+        <option>Äiti</option>
+        <option>Elna</option>
+        <option>Milo</option>
+    </select>
+    <h3 id="bookCount"></h3>
+    <ul id="bookList"></ul>
+</div>
     </div>
 <script src="https://unpkg.com/html5-qrcode"></script>
 

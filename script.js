@@ -1,5 +1,10 @@
 // Lataa kirjat sivun avautuessa
 let db;
+let collection;
+let addDoc;
+let getDocs;
+let deleteDoc;
+let doc;
 
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -10,6 +15,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     db = window.db;
+    collection = window.collection;
+    addDoc = window.addDoc;
+    getDocs = window.getDocs;
+    deleteDoc = window.deleteDoc;
+    doc = window.doc;
 
     loadBooks();
 });
@@ -216,88 +226,6 @@ async function deleteBook(id) {
 }
 
 
-// =========================
-// NÄYTÄ KIRJAT
-// =========================
-
-async function loadBooks() {
-
-const books = [];
-
-const snapshot =
-    await getDocs(
-        collection(db, "books")
-    );
-
-snapshot.forEach((item) => {
-
-    books.push({
-        id: item.id,
-        ...item.data()
-    });
-
-});
-
-    const list =
-        document.getElementById("bookList");
-
-    list.innerHTML = "";
-
-    if (books.length === 0) {
-
-        list.innerHTML =
-            "<li>Ei tallennettuja kirjoja.</li>";
-
-        return;
-    }
-
-    books.forEach(book => {
-
-        if (!book || !book.isbn) {
-            return;
-        }
-
-        const li =
-            document.createElement("li");
-
-        li.classList.add("book-card");
-
-li.innerHTML = `
-    <div class="book-title">
-        ${book.title}
-    </div>
-
-    <div class="book-author">
-        ${book.author || "Tuntematon"}
-    </div>
-
-    <div>
-        👤 Lukija:
-        ${book.reader || "Ei tiedossa"}
-    </div>
-
-    <div>
-        📚 ISBN:
-        ${book.isbn}
-    </div>
-
-    <div>
-        📅 Luettu:
-        ${book.readDate || "Ei tiedossa"}
-    </div>
-
-    <br>
-
-    <button
-        class="delete-btn"
-        onclick="deleteBook('${book.id}')">
-        Poista kirja
-    </button>
-`;
-
-        list.appendChild(li);
-    });
-}
 
 // =========================
 // SKANNAA VIIVAKOODI
@@ -352,3 +280,100 @@ function startCheckScanner() {
         (error) => {}
     );
 }
+
+// =========================
+// LUETUT KIRJAN LUKIJAN MUKAAN
+// =========================
+
+async function showBooksByReader() {
+
+    const selectedReader =
+        document.getElementById(
+            "bookReaderFilter"
+        ).value;
+
+    if (!selectedReader) {
+        alert("Valitse lukija.");
+        return;
+    }
+
+    const books = [];
+
+    const snapshot =
+        await getDocs(
+            collection(db, "books")
+        );
+
+    snapshot.forEach((item) => {
+
+        books.push({
+            id: item.id,
+            ...item.data()
+        });
+
+    });
+
+    const filteredBooks =
+        books.filter(
+            book =>
+                book.reader === selectedReader
+        );
+
+    document.getElementById(
+    "bookCount"
+).textContent =
+`${selectedReader} on lukenut ${filteredBooks.length} kirjaa`;
+
+    const list =
+        document.getElementById("bookList");
+
+    list.innerHTML = "";
+
+    if (filteredBooks.length === 0) {
+
+        list.innerHTML =
+            "<li>Ei luettuja kirjoja.</li>";
+
+        return;
+    }
+
+    filteredBooks.forEach(book => {
+
+        const li =
+            document.createElement("li");
+
+        li.classList.add("book-card");
+
+        li.innerHTML = `
+            <div class="book-title">
+                ${book.title}
+            </div>
+
+            <div class="book-author">
+                ${book.author}
+            </div>
+
+            <div>
+                👤 Lukija:
+                ${book.reader}
+            </div>
+
+            <div>
+                📅 Luettu:
+                ${book.readDate}
+            </div>
+
+            <br>
+
+            <button
+                class="delete-btn"
+                onclick="deleteBook('${book.id}')">
+                Poista kirja
+            </button>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+
